@@ -1,89 +1,42 @@
+#include <format>
 #include <map>
 #include <sstream>
 
-#include "util.h"
-#include "lib/flux.hpp"
+#include "src/day01.h"
+#include "src/day02.h"
+#include "src/util.h"
+#include "vendor/flux.hpp"
 
-int d01p1(const std::vector<std::string>& input) {
-  std::vector<int> left;
-  std::vector<int> right;
-
-  flux::ref(input)
-      .for_each([&](std::string const& line) {
-        std::istringstream ls(line);
-        int a, b;
-        ls >> a >> b;
-
-        left.emplace_back(a);
-        right.emplace_back(b);
-      });
-
-  flux::sort(left);
-  flux::sort(right);
-
-  auto differences = flux::zip(flux::ref(left), flux::ref(right))
-                     .map([](auto pair) {
-                       return std::abs(pair.first - pair.second);
-                     })
-                     .sum();
-
-  return differences;
-}
-
-int d01p2(const std::vector<std::string>& input) {
-  std::vector<int> left;
-  std::vector<int> right;
-
-  flux::ref(input)
-      .for_each([&](std::string const& line) {
-        std::istringstream ls(line);
-        int a, b;
-        ls >> a >> b;
-
-        left.emplace_back(a);
-        right.emplace_back(b);
-      });
-
-  auto rightValueToCount = flux::ref(right).fold([](auto acc, auto it) {
-    if (acc.contains(it)) {
-      acc[it] += 1;
-    } else {
-      acc.emplace(it, 1);
-    }
-
-    return acc;
-  }, std::map<int, int>{});
-
-  const auto sum = flux::ref(left)
-                   .map([&](auto it) {
-                     if (!rightValueToCount.contains(it)) {
-                       return 0;
-                     }
-
-                     return it * rightValueToCount[it];
-                   }).sum();
-
-  return sum;
-}
+const auto dayFunctions = std::map<
+  int, std::pair<std::function<int (std::vector<std::string>)>, std::function<
+                   int (std::vector<std::string>)>>>{
+    {1, {d01p1, d01p2}},
+    {2, {d02p1, d02p2}},
+};
 
 int main() {
   constexpr bool runTest = false;
+  constexpr int day = 2;
+
+  const std::string dayString = std::format("{:02d}", day);
 
   const std::vector<std::string> input = [&]() {
     if (runTest) {
-      return readTestInput(R"(3   4
-4   3
-2   5
-1   3
-3   9
-3   3)");
+      return readFile("input_test/" + dayString);
     }
 
-    return readFile("input/01");
+    return readFile("input/" + dayString);
   }();
 
-  std::cout << d01p1(input) << std::endl;
-  std::cout << d01p2(input) << std::endl;
+  auto [part1, part2] = dayFunctions.at(day);
+
+  std::cout << "day " << dayString << std::endl;
+  std::cout << std::endl;
+  std::cout << "part 1: " << std::endl;
+  std::cout << part1(input) << std::endl;
+  std::cout << std::endl;
+  std::cout << "part 2: " << std::endl;
+  std::cout << part2(input) << std::endl;
 
   return 0;
 }

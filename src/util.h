@@ -5,7 +5,7 @@
 #include <iostream>
 #include <vector>
 
-#include "lib/flux.hpp"
+#include "../vendor/flux.hpp"
 
 [[nodiscard]]
 inline std::vector<std::string> readFile(std::string const& fileName) {
